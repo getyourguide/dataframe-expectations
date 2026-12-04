@@ -141,6 +141,16 @@ def test_expectation_name():
         (["test", "demo", "exam"], "test", "failure", ["test"]),
         # No exact match
         (["test", "demo", "exam"], "testing", "success", None),
+        # Regex metacharacters must be matched literally (consistent with PySpark)
+        (["hello", "world"], ".", "success", None),
+        (["a.b", "cd"], ".", "failure", ["a.b"]),
+        (["food", "foot"], ".*", "success", None),
+        (["a+b", "cd"], "+", "failure", ["a+b"]),
+        (["f(x)", "cd"], "(", "failure", ["f(x)"]),
+        (["a[0]", "cd"], "[", "failure", ["a[0]"]),
+        (["a|b", "a", "b"], "a|b", "failure", ["a|b"]),
+        (["cost $5", "cost 5"], "$5", "failure", ["cost $5"]),
+        (["a\\b", "ab"], "\\", "failure", ["a\\b"]),
     ],
     ids=[
         "basic_success",
@@ -174,6 +184,15 @@ def test_expectation_name():
         "long_string_with_substring",
         "exact_match",
         "no_exact_match",
+        "literal_dot_success",
+        "literal_dot_violation",
+        "literal_dot_star_success",
+        "literal_plus",
+        "literal_open_paren",
+        "literal_open_bracket",
+        "literal_pipe_not_alternation",
+        "literal_dollar",
+        "literal_backslash",
     ],
 )
 def test_expectation_basic_scenarios(
