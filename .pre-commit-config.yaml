@@ -68,7 +68,7 @@ repos:
     hooks:
       - id: check-stub-methods
         name: Check expectation stubs are up-to-date
-        entry: python scripts/generate_suite_stubs.py --check
+        entry: uv run python scripts/generate_suite_stubs.py --check
         language: system
         pass_filenames: false
 
