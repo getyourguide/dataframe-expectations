@@ -39,10 +39,12 @@ def create_expectation_string_contains(
     return DataFrameColumnExpectation(
         expectation_name="ExpectationStringContains",
         column_name=column_name,
-        fn_violations_pandas=lambda df: df[~df[column_name].str.contains(substring, na=False)],
+        fn_violations_pandas=lambda df: df[
+            ~df[column_name].str.contains(substring, na=False, regex=False)
+        ],
         fn_violations_pyspark=lambda df: df.filter(~F_PYSPARK.col(column_name).contains(substring)),
         fn_violations_polars=lambda df: df.filter(
-            ~F_POLARS.col(column_name).str.contains(substring)
+            ~F_POLARS.col(column_name).str.contains(substring, literal=True)
         ),
         description=f"'{column_name}' contains '{substring}'",
         error_message=f"'{column_name}' does not contain '{substring}'.",
@@ -69,10 +71,12 @@ def create_expectation_string_not_contains(
     return DataFrameColumnExpectation(
         expectation_name="ExpectationStringNotContains",
         column_name=column_name,
-        fn_violations_pandas=lambda df: df[df[column_name].str.contains(substring, na=False)],
+        fn_violations_pandas=lambda df: df[
+            df[column_name].str.contains(substring, na=False, regex=False)
+        ],
         fn_violations_pyspark=lambda df: df.filter(F_PYSPARK.col(column_name).contains(substring)),
         fn_violations_polars=lambda df: df.filter(
-            F_POLARS.col(column_name).str.contains(substring)
+            F_POLARS.col(column_name).str.contains(substring, literal=True)
         ),
         description=f"'{column_name}' does not contain '{substring}'",
         error_message=f"'{column_name}' contains '{substring}'.",
