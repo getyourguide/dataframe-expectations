@@ -90,8 +90,6 @@ jobs:
     needs: [core-tests, library-tests, lint]
     permissions:
       contents: read
-      pages: write
-      id-token: write
     steps:
       - uses: actions/checkout@v4
       - name: Install Python and UV
@@ -111,7 +109,17 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./docs/build/html
+  deploy-docs:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: build-docs
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
-        if: github.ref == 'refs/heads/main'
         id: deployment
         uses: actions/deploy-pages@v4
