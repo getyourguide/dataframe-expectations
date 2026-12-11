@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.2](https://github.com/getyourguide/dataframe-expectations/compare/v0.7.1...v0.7.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* match substrings literally in `string_contains` / `string_not_contains` ([601e7b3](https://github.com/getyourguide/dataframe-expectations/commit/601e7b36d1f518b74401ff341a9762cb051bdf58))
+* match substrings literally on pandas and Polars ([aa93a38](https://github.com/getyourguide/dataframe-expectations/commit/aa93a38e9088ce6ab79cc015871cf1f77d63a91e))
+* match substrings literally on pandas and Polars ([4904b3f](https://github.com/getyourguide/dataframe-expectations/commit/4904b3fab4498ea0b8f8ffc99e1c82c85618a522))
+
 ## [0.7.1](https://github.com/getyourguide/dataframe-expectations/compare/v0.7.0...v0.7.1) (2026-11-16)
 
 
