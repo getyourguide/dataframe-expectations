@@ -30,7 +30,18 @@ class DataFrameExpectationResultMessage(ABC):
             case DataFrameType.PYSPARK:
                 data_frame = data_frame.limit(rows).toPandas()
             case DataFrameType.POLARS:
-                data_frame = data_frame.head(rows).to_pandas()
+                limited = data_frame.head(rows)
+                try:
+                    data_frame = limited.to_pandas()
+                except ModuleNotFoundError:
+                    # PyArrow is not part of the Polars extra, and Polars needs it
+                    # to convert to pandas. Format the rows directly instead.
+                    return tabulate(
+                        limited.rows(),
+                        headers=limited.columns,
+                        tablefmt="pretty",
+                        showindex=False,
+                    )
             case _:
                 raise ValueError(f"Unsupported DataFrame type: {data_frame_type}")
 
