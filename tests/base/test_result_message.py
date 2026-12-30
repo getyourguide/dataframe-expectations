@@ -171,3 +171,52 @@ def test_failure_message_with_violations_dataframe():
 
     actual_violations_df = failure_message.get_violations_data_frame()
     assert_pandas_df_equal(actual_violations_df, expected_dataframe)
+
+
+def test_dataframe_to_str_polars_without_pyarrow(monkeypatch):
+    """
+    Polars violation samples should render even when PyArrow is not installed,
+    because PyArrow is not part of the Polars extra.
+    """
+    pl = pytest.importorskip("polars")
+
+    def raise_missing_pyarrow(self, *args, **kwargs):
+        raise ModuleNotFoundError("No module named 'pyarrow'")
+
+    monkeypatch.setattr(pl.DataFrame, "to_pandas", raise_missing_pyarrow)
+
+    data_frame = pl.DataFrame({"id": [1, None], "name": ["a", "b"]})
+    result_message = DataFrameExpectationResultMessage()
+
+    actual_str = result_message.dataframe_to_str(
+        data_frame_type=DataFrameType.POLARS,
+        data_frame=data_frame,
+        rows=5,
+    )
+
+    expected_str = tabulate(
+        [(1, "a"), (None, "b")],
+        headers=["id", "name"],
+        tablefmt="pretty",
+        showindex=False,
+    )
+    assert actual_str == expected_str, f"Expected dataframe string but got: {actual_str}"
+
+
+def test_polars_failure_message_without_pyarrow(monkeypatch):
+    """
+    Building a Polars failure message should not require PyArrow.
+    """
+    pl = pytest.importorskip("polars")
+
+    def raise_missing_pyarrow(self, *args, **kwargs):
+        raise ModuleNotFoundError("No module named 'pyarrow'")
+
+    monkeypatch.setattr(pl.DataFrame, "to_pandas", raise_missing_pyarrow)
+
+    failure_message = DataFrameExpectationFailureMessage(
+        "Expectation failed",
+        DataFrameType.POLARS,
+        pl.DataFrame({"id": [None]}),
+    )
+    assert "Some examples of violations" in str(failure_message)
